@@ -18,7 +18,6 @@ export function BrandSettings({ value, onChange, onClose }: { value: BrandProps;
   const remove = () => run(async () => { const r = await api<BrandProps>('/api/brand/logo', 'DELETE'); onChange(r); setB((x) => ({ ...x, logo: null, watermark: { ...x.watermark, enabled: false } })); });
   const save = (e: React.FormEvent) => { e.preventDefault(); void run(async () => { onChange(await api<BrandProps>('/api/brand', 'PUT', b)); onClose(); }); };
   const wm = (p: Partial<Brand['watermark']>) => setB((x) => ({ ...x, watermark: { ...x.watermark, ...p } }));
-  const out = (p: Partial<Brand['outro']>) => setB((x) => ({ ...x, outro: { ...x.outro, ...p } }));
   return (
     <Modal title="Brand Settings" onClose={onClose}>
       <form onSubmit={save} className="space-y-8">
@@ -40,15 +39,7 @@ export function BrandSettings({ value, onChange, onClose }: { value: BrandProps;
           </div>
           <input ref={input} type="file" hidden accept=".png,.svg,image/png,image/svg+xml" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
         </section>
-        <section className="space-y-4">
-          <h3 className="font-semibold">Κάρτα κλεισίματος</h3>
-          <div><label className="label" htmlFor="out-text">Κείμενο</label><input id="out-text" className="field" maxLength={160} value={b.outro.text} onChange={(e) => out({ text: e.target.value })} placeholder="Βρες ολόκληρη τη συνταγή στο" /></div>
-          <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
-            <div><label className="label" htmlFor="out-url">URL</label><input id="out-url" className="field" maxLength={120} value={b.outro.url} onChange={(e) => out({ url: e.target.value, ...(e.target.value.trim() ? {} : { enabled: false }) })} placeholder="www.example.gr" /></div>
-            <div><label className="label" htmlFor="out-d">Διάρκεια (δευτ.)</label><select id="out-d" className="field" value={b.outro.durationInSeconds} onChange={(e) => out({ durationInSeconds: Number(e.target.value) })}>{[...new Set([3, 4, 5, 6, 8, b.outro.durationInSeconds])].sort((x, y) => x - y).map((n) => <option key={n} value={n}>{n}</option>)}</select></div>
-          </div>
-          <label className="flex items-center gap-2"><input id="out-on" type="checkbox" className="accent-olive" disabled={!b.outro.url.trim()} checked={b.outro.enabled} onChange={(e) => out({ enabled: e.target.checked })} /> Προσθήκη Brand Outro στο τέλος του βίντεο</label>
-        </section>
+        <p className="text-[13px] text-mute">Intro και Outro: από την καρτέλα «Intro & Outro» κάτω από το preview, με το κουμπί «Αποθήκευση ως Default στο Brand Kit».</p>
         {error && <p role="alert" className="border border-brick px-3 py-2 text-brick">{error}</p>}
         <footer className="flex items-center justify-end gap-3"><p className="mr-auto text-[13px] text-mute">Ισχύει για όλα τα projects</p><button type="button" className="btn py-2" onClick={onClose}>Άκυρο</button><button className="btn-main" disabled={busy}>Αποθήκευση</button></footer>
       </form>

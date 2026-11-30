@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { z } from 'zod';
+import { introForBrand, introSchema, outroForBrand, outroSchema } from './bumpers.ts';
 import { brandSchema, type Brand, type BrandProps } from './brand.ts';
 import { atomicWrite, ROOT, UserError, withLock } from './store.ts';
 
@@ -19,11 +21,20 @@ const write = (b: Brand) => atomicWrite(FILE, JSON.stringify(b, null, 2) + '\n')
 
 export const saveBrand = (input: unknown) => withLock('__brand', async () => {
   const next = brandSchema.parse(input);
-  if (next.outro.enabled && !next.outro.url.trim()) throw new UserError('Γράψε το URL για να ενεργοποιηθεί το outro');
+  const disk = (await readBrand()).brand;
+  // Τα intro/outro αλλάζουν μόνο από το saveBumpers: ένα ανοιχτό Brand Settings δεν τα γυρίζει πίσω.
+  next.introConfig = disk.introConfig; next.outroConfig = disk.outroConfig;
   // Το logo αλλάζει μόνο με upload.
-  next.logo = (await readBrand()).brand.logo;
+  next.logo = disk.logo;
   if (next.watermark.enabled && !next.logo) throw new UserError('Ανέβασε logo για να ενεργοποιηθεί το watermark');
   await write(next);
+  return readBrand();
+});
+
+export const saveBumpers = (input: unknown) => withLock('__brand', async () => {
+  const { intro, outro } = z.object({ intro: introSchema, outro: outroSchema }).parse(input);
+  const { brand } = await readBrand();
+  await write({ ...brand, introConfig: introForBrand(intro), outroConfig: outroForBrand(outro) });
   return readBrand();
 });
 

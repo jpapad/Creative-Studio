@@ -10,7 +10,8 @@ Root: `/Users/jpapad/Desktop/projects/creative-studio/`
 - `skill/subtitle-presets.json`: έτοιμα και δικά του χρήστη στυλ υποτίτλων. Κάθε video preset προτείνει ένα (`defaultSubtitlePresetId`). Μην το αλλάζεις χωρίς να ζητηθεί: τα δικά του τα αποθηκεύει από το WebUI
 - `videos/<slug>/`: `storyboard.json`, `prompts.md`, `images/NN.png`, `audio/NN.mp3` (ένα ανά σκηνή), `final-16x9.mp4`, `final-9x16.mp4`, `publish-pack.md`, `thumbnail.jpg`
 - `studio-app/public/music/*.mp3`: μουσικές υπόκρουσης
-- `brand.json`, `brand/logo.png`: καθολικό brand (watermark, outro). Αλλάζει μόνο από το WebUI (Brand Settings)
+- `brand.json`, `brand/logo.png`: καθολικό brand: watermark και προεπιλογές `introConfig`/`outroConfig`. Αλλάζει μόνο από το WebUI (Brand Settings και καρτέλα Intro & Outro)
+- `studio-app/public/sfx/*.mp3`: ήχοι εισόδου για intro και outro
 - `studio-app/`: Next.js WebUI και scripts. Το «+ Νέο Project» παράγει storyboard με αυτό το SKILL.md ως οδηγία
 
 ## Ροή
@@ -79,7 +80,12 @@ Root: `/Users/jpapad/Desktop/projects/creative-studio/`
 - `subtitleStyle` (στο επίπεδο του project): `{ "position": "bottom|center|top", "fontSize": 44, "styleMode": "classic|box|karaoke|outline|neon", "textColor": "#rrggbb", "highlightColor": "#rrggbb" }`. Μην το γράφεις: σε νέο project το `finalize` εφαρμόζει το `defaultSubtitlePresetId` του video preset. Αν ο χρήστης ζητήσει άλλο στυλ, αντίγραψε όλα τα πεδία του από το `skill/subtitle-presets.json` (εκτός από `id`, `name`, `description`, `builtin`), βάλε το id στο `presetId` και, όπου `highlightColor` είναι `accent`, γράψε το `accentColor`. Σε υπάρχον project κράτα το όπως είναι, εκτός αν ζητηθεί αλλαγή. `fontSize` 24–96, σε px του 16:9.
 - `topBadge`: `"ΒΗΜΑ 01"` ή `null`.
 - `listCard`: `{ "title": "Υλικά", "items": [] }` ή `null`. Κενά items = τα `ingredients`.
-- `endCard`: `{ "headline": "", "subline": "", "cta": "" }` ή `null`. Στο `product-ad` μπαίνει αυτόματα αν λείπει. **Αν το `brand.json` έχει `outro.enabled: true`, βάλε `null`** (εκτός από το `product-ad`): το render προσθέτει μόνο του την κάρτα κλεισίματος μετά την τελευταία σκηνή και θα έβγαιναν δύο.
+- `endCard`: `{ "headline": "", "subline": "", "cta": "" }` ή `null`. Στο `product-ad` μπαίνει αυτόματα αν λείπει. **Αν το `brand.json` έχει `outroConfig.enabled: true`, βάλε `null`** (εκτός από το `product-ad`): το render προσθέτει μόνο του το outro μετά την τελευταία σκηνή και θα έβγαιναν δύο.
+- `introConfig`, `outroConfig` (στο επίπεδο του project, προαιρετικά): **μόνο ό,τι διαφέρει** από το `brand.json`. Μην τα γράφεις αν δεν ζητηθεί, με μία εξαίρεση: αν η συνταγή ήρθε από URL, βάλε `"outroConfig": { "recipeUrl": "https://…" }` ώστε το QR να δείχνει στη σελίδα της. Σε υπάρχον project κράτα τα όπως είναι.
+  - `introConfig`: `enabled`, `template` (`editorial-reveal` `paper-stamp` `lower-third` `ingredient-teaser` `fullscreen-opener` `story-quote` `chapter-slate`), `durationSeconds` 1.5–5, `title` (κενό = ο τίτλος του project), `subtitle`, `showMetaBadges`, `sfx`. Το `lower-third` μπαίνει πάνω στη σκηνή 1 χωρίς να προσθέτει χρόνο: προτίμησέ το σε 9:16. Το `subtitle` έχει άλλο ρόλο σε τρία: `ingredient-teaser` = έως 4 υλικά με «•» (κενό = τα πρώτα `ingredients`), `story-quote` = η φράση ή η προέλευση, `chapter-slate` = κεφάλαιο ή τόπος («Κεφάλαιο Α • Κρήτη»). Μην εφευρίσκεις φράσεις, προέλευση ή χρονολογίες.
+  - `outroConfig`: `enabled`, `template` (`recipe-cta` `paper-stamp` `recap-save` `social-follow` `next-feature` `clean-fade` `minimal-slate`), `durationSeconds` 1.5–5, `headline`, `urlText`, `recipeUrl`, `showQrCode`, `socialHandle`, `sfx`. Μην εφευρίσκεις διευθύνσεις ή λογαριασμούς.
+  - Κατάλογος με περιγραφή, κατηγορία και προτεινόμενη διάρκεια: `studio-app/lib/bumper-catalog.ts`. Χρησιμοποίησε το `recommendedDuration` του template.
+  - `sfx`: όνομα αρχείου που υπάρχει στο `public/sfx`, ή κενό.
 - Μην γράφεις `audio`. Το συμπληρώνει το script.
 - `music` (στο επίπεδο του project): `{ "file": "όνομα.mp3", "volume": 0.35 }` ή `null`. Μόνο αρχείο που υπάρχει στο `public/music`. Κατεβαίνει αυτόματα στο ~0.12 όταν ακούγεται φωνή. Βάλ' το μόνο αν το ζητήσει ο χρήστης.
 - Τα `NN.png` και `NN.mp3` ακολουθούν τη θέση της σκηνής. Σε υπάρχον project **μην αλλάζεις σειρά και μην προσθέτεις ή αφαιρείς σκηνές στο JSON**: γίνεται από το WebUI, που μετονομάζει και τα αρχεία.

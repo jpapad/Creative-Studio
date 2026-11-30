@@ -9,7 +9,7 @@ type Result = { slug: string; notes: string[]; provider: 'api' | 'cli' };
 const DRAFT = 'new-project-draft';
 
 export function NewProject({ presets, onClose, onCreated }: { presets: Preset[]; onClose: () => void; onCreated: (r: Result) => void }) {
-  const [f, setF] = useState(() => { const base = { title: '', preset: 'recipe-editorial', aspectRatio: '16:9' as Aspect, source: '' }; try { return { ...base, ...JSON.parse(sessionStorage.getItem(DRAFT) ?? '{}') } as typeof base; } catch { return base; } });
+  const [f, setF] = useState(() => { const base = { title: '', preset: 'recipe-editorial', aspectRatio: '16:9' as Aspect, source: '', recipeUrl: '' }; try { return { ...base, ...JSON.parse(sessionStorage.getItem(DRAFT) ?? '{}') } as typeof base; } catch { return base; } });
   const [provider, setProvider] = useState<'api' | 'cli' | null | undefined>();
   const [busy, setBusy] = useState(false);
   const [secs, setSecs] = useState(0);
@@ -17,7 +17,7 @@ export function NewProject({ presets, onClose, onCreated }: { presets: Preset[];
   const [url, setUrl] = useState('');
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState('');
-  const [imported, setImported] = useState<{ source: ImportedRecipe['source']; partial: boolean; previous: { title: string; source: string } } | null>(null);
+  const [imported, setImported] = useState<{ source: ImportedRecipe['source']; partial: boolean; previous: { title: string; source: string; recipeUrl: string } } | null>(null);
   const abort = useRef<AbortController | null>(null);
   const importAbort = useRef<AbortController | null>(null);
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
@@ -33,8 +33,8 @@ export function NewProject({ presets, onClose, onCreated }: { presets: Preset[];
     const ctl = (importAbort.current = new AbortController());
     try {
       const r = await api<ImportedRecipe>('/api/recipes/fetch-url', 'POST', { url }, ctl.signal);
-      setImported({ source: r.source, partial: r.source === 'json-ld' && (!r.ingredients.length || !r.instructions.length), previous: { title: f.title, source: f.source } });
-      set({ title: r.title || f.title, source: recipeToText(r) });
+      setImported({ source: r.source, partial: r.source === 'json-ld' && (!r.ingredients.length || !r.instructions.length), previous: { title: f.title, source: f.source, recipeUrl: f.recipeUrl } });
+      set({ title: r.title || f.title, source: recipeToText(r), recipeUrl: r.url });
     } catch (err) { if (!ctl.signal.aborted) setImportError((err as Error).message); } finally { if (!ctl.signal.aborted) setImporting(false); }
   };
   const undoImport = () => { if (imported) set(imported.previous); setImported(null); };
@@ -64,6 +64,7 @@ export function NewProject({ presets, onClose, onCreated }: { presets: Preset[];
                 onChange={(e) => { setUrl(e.target.value); setImportError(''); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void importUrl(); } }} placeholder="https://…" />
               <button type="button" className="btn" onClick={() => void importUrl()}>{importing ? 'Φέρνω…' : 'Φέρε Συνταγή'}</button>
             </div>
+            {f.recipeUrl && <p className="mt-1.5 flex items-center gap-2 text-xs text-mute"><span className="min-w-0 truncate">Το QR του outro θα δείχνει: {f.recipeUrl}</span><button type="button" className="flex-none underline hover:text-bone" onClick={() => set({ recipeUrl: '' })}>Αφαίρεση</button></p>}
             {importError && <p id="np-url-error" role="alert" className="mt-1.5 text-[13px] text-brick">{importError}</p>}
           </div>
           <div><label className="label" htmlFor="np-title">Τίτλος</label><input id="np-title" className="field text-base" required maxLength={120} autoFocus autoComplete="off" value={f.title} onChange={(e) => set({ title: e.target.value })} placeholder="π.χ. Σπανακόρυζο λεμονάτο" /></div>

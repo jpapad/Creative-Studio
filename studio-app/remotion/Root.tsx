@@ -1,6 +1,6 @@
 import { Composition } from 'remotion';
-import { dims, FPS, totalFrames } from '../lib/schema';
-import { outroFrames } from '../lib/brand';
+import { dims, FPS } from '../lib/schema';
+import { timeline } from '../lib/timeline';
 import { Video, type VideoProps } from './Video';
 
 export const Root = () => (
@@ -11,7 +11,7 @@ export const Root = () => (
     defaultProps={{} as any}
     calculateMetadata={({ props }) => {
       const { storyboard, brand } = props as unknown as VideoProps;
-      return storyboard ? { ...dims(storyboard.aspectRatio), durationInFrames: totalFrames(storyboard) + outroFrames(brand) } : {};
+      return storyboard ? { ...dims(storyboard.aspectRatio), durationInFrames: timeline(storyboard, brand?.brand).total } : {};
     }}
   />
 );

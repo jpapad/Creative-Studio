@@ -3,7 +3,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { readBrand } from './brand-store.ts';
-import { showUrl } from './brand.ts';
+import { outroUrlText, resolveOutro, safeUrl } from './bumpers.ts';
 import { askClaude, obj, str } from './generate.ts';
 import { atomicWrite, imageFile, PACK, projectDir, readProject, THUMB, UserError, withLock } from './store.ts';
 
@@ -18,7 +18,9 @@ const hashtags = (list: string[], max: number) => [...new Set(list.map((t) => t.
 export async function generatePublishPack(slug: string, signal: AbortSignal) {
   const { storyboard: sb } = await readProject(slug);
   const { brand } = await readBrand();
-  const url = showUrl(brand.outro.url);
+  // Ο σύνδεσμος της ίδιας της συνταγής, αλλιώς το site του brand.
+  const outro = resolveOutro(sb, brand), recipe = safeUrl(outro.recipeUrl);
+  const url = outroUrlText(outro);
   const system = `Γράφεις τα κείμενα δημοσίευσης ενός βίντεο, στα ελληνικά, με φυσικό και ζεστό ύφος, χωρίς υπερβολές.
 
 - articleTitle: τίτλος άρθρου, έως 70 χαρακτήρες.
@@ -37,7 +39,7 @@ export async function generatePublishPack(slug: string, signal: AbortSignal) {
 
   // Τα υλικά μπαίνουν αυτούσια από το storyboard, όχι από το Claude.
   const list = sb.ingredients.length ? `Υλικά\n${sb.ingredients.map((x) => `- ${x}`).join('\n')}` : '';
-  const link = url ? `https://${url}` : '';
+  const link = recipe ?? (url ? `https://${url}` : '');
   const join = (...p: string[]) => p.filter(Boolean).join('\n\n');
   const block = (s: string) => `\`\`\`text\n${s.replaceAll('```', "'''")}\n\`\`\``;
   const md = join(

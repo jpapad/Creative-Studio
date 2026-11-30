@@ -89,7 +89,7 @@ export function SubtitlePanel({ sb, preset, presets, onChange, onSave, onDelete 
   );
 
   return (
-    <section aria-labelledby="sub-h" className="mt-5 space-y-3 border-t border-line pt-4">
+    <section aria-labelledby="sub-h" className="space-y-3">
       <div className="flex min-h-8 items-center justify-between"><h2 id="sub-h" className="font-semibold">Υπότιτλοι</h2>{changed && <button type="button" className="btn" onClick={() => onChange(origin ?? def)}>Επαναφορά</button>}</div>
       <div role="group" aria-label="Subtitle presets" className="grid grid-cols-2 gap-2">
         {chip('', 'Του video preset', `Η εμφάνιση του ${preset.label}`, def, !st.presetId, false)}

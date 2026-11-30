@@ -1,11 +1,13 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { audioIsStale, finalName, FPS, totalFrames } from '@/lib/schema';
+import { audioIsStale, finalName, FPS } from '@/lib/schema';
 import { applyPreset, enforceRules, restyle, withAccent } from '@/lib/theme';
 import type { Aspect, MusicTrack, Preset, Project, ProjectSummary, Scene, Storyboard, SubtitlePreset } from '@/lib/schema';
 import { api, ApiError } from './api';
-import { outroFrames, type BrandProps } from '@/lib/brand';
+import type { BrandProps } from '@/lib/brand';
+import { timeline } from '@/lib/timeline';
+import { BumperPanel, type Sfx } from './BumperPanel';
 import { BrandSettings } from './BrandSettings';
 import { NewProject } from './NewProject';
 import { applySubtitlePreset } from '@/lib/subtitle';
@@ -20,13 +22,15 @@ const isRendering = (r: Render) => r.stage === 'bundle' || r.stage === 'render';
 export function Studio({ initialSlug }: { initialSlug: string | null }) {
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [presets, setPresets] = useState<Preset[]>([]);
+  const [sfx, setSfx] = useState<Sfx[]>([]);
+  const [tab, setTab] = useState<'subtitles' | 'bumpers'>('subtitles');
   const [subs, setSubs] = useState<SubtitlePreset[]>([]);
   const [eleven, setEleven] = useState({ key: false, voice: false });
   const [project, setProject] = useState<Project | null>(null);
   const [sb, setSb] = useState<Storyboard | null>(null);
   const [status, setStatus] = useState<'saved' | 'dirty' | 'saving' | 'conflict' | 'failed'>('saved');
   const [error, setError] = useState('');
-  const [seek, setSeek] = useState<{ index: number; n: number } | null>(null);
+  const [seek, setSeek] = useState<{ index: number; n: number; at?: 'intro' | 'outro' } | null>(null);
   const [activeId, setActiveId] = useState('');
   const [music, setMusic] = useState<MusicTrack[] | null>(null);
   const [view, setView] = useState<Aspect>('16:9');
@@ -86,6 +90,7 @@ export function Studio({ initialSlug }: { initialSlug: string | null }) {
       const [list, conf] = await Promise.all([api<ProjectSummary[]>('/api/projects'), api<{ presets: Preset[]; eleven: { key: boolean; voice: boolean } }>('/api/presets')]);
       setProjects(list); setPresets(conf.presets); setEleven(conf.eleven);
       setMusic(await api<MusicTrack[]>('/api/music'));
+      setSfx(await api<Sfx[]>('/api/sfx'));
       setBrand(await api<BrandProps>('/api/brand'));
       const first = list.find((p) => p.slug === initialSlug) ?? list.find((p) => !p.error);
       if (first && !first.error) await open(first.slug);
@@ -107,6 +112,7 @@ export function Studio({ initialSlug }: { initialSlug: string | null }) {
       void refreshList();
       api<BrandProps>('/api/brand').then((b) => setBrand((old) => (JSON.stringify(old) === JSON.stringify(b) ? old : b))).catch(() => {});
       api<{ presets: SubtitlePreset[] }>('/api/subtitle-presets').then((r) => setSubs(r.presets)).catch(() => {});
+      api<Sfx[]>('/api/sfx').then((m) => setSfx((old) => (JSON.stringify(old) === JSON.stringify(m) ? old : m))).catch(() => {});
       api<MusicTrack[]>('/api/music').then((m) => setMusic((old) => (JSON.stringify(old) === JSON.stringify(m) ? old : m))).catch(() => {});
       api<{ presets: Preset[]; eleven: { key: boolean; voice: boolean } }>('/api/presets').then((c) => { setPresets(c.presets); setEleven(c.eleven); }).catch(() => {});
       if (slugRef.current) void enqueue(async () => {
@@ -201,7 +207,10 @@ export function Studio({ initialSlug }: { initialSlug: string | null }) {
   const viewed = useMemo(() => sb && { ...sb, aspectRatio: view }, [sb, view]);
   const elevenReady = eleven.key && eleven.voice;
   const missing = project ? project.assets.filter((a) => !a.image).length : 0;
-  const seconds = sb ? (totalFrames(sb) + outroFrames(brand)) / FPS : 0;
+  const tl = sb && timeline(sb, brand?.brand), seconds = tl ? tl.total / FPS : 0;
+  const sfxMap = useMemo(() => Object.fromEntries(sfx.map((s) => [s.file, s.url])), [sfx]);
+  const missingSfx = tl ? [tl.intro, tl.outro].filter((c) => c.enabled && c.sfx && !sfx.some((s) => s.file === c.sfx)).map((c) => c.sfx) : [];
+  const previewAt = (at: 'intro' | 'outro') => setSeek((x) => ({ index: 0, n: (x?.n ?? 0) + 1, at }));
 
   return (
     <div className="flex min-h-screen flex-col lg:grid lg:h-screen lg:grid-cols-[232px_minmax(0,1fr)_minmax(340px,32vw)] lg:overflow-hidden">
@@ -274,7 +283,11 @@ export function Studio({ initialSlug }: { initialSlug: string | null }) {
           <div role="group" aria-label="Προβολή" className="mb-3 grid grid-cols-2">
             {VIEWS.map(([v, l]) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)} className={`border py-1.5 text-[13px] first:rounded-l-sm last:rounded-r-sm last:border-l-0 ${view === v ? 'border-olive bg-olive font-semibold text-ink' : 'border-line hover:bg-panel'}`}>{l}</button>)}
           </div>
-          <Preview key={`${slug}-${view}`} storyboard={viewed!} preset={preset} assets={project.assets} music={track} brand={brand} seek={seek} />
+          <Preview key={`${slug}-${view}`} storyboard={viewed!} preset={preset} assets={project.assets} music={track} brand={brand} sfx={sfxMap} seek={seek} />
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button className="btn" disabled={!tl!.intro.enabled} title={tl!.intro.enabled ? '' : 'Ενεργοποίησε το Intro από την καρτέλα «Intro & Outro»'} onClick={() => previewAt('intro')}>Preview Intro</button>
+            <button className="btn" disabled={!tl!.outro.enabled} title={tl!.outro.enabled ? '' : 'Ενεργοποίησε το Outro από την καρτέλα «Intro & Outro»'} onClick={() => previewAt('outro')}>Preview Outro</button>
+          </div>
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
             <div><label className="label" htmlFor="music">Μουσική</label>
               <select id="music" className="field" value={sb.music?.file ?? ''} onChange={(e) => patch({ music: e.target.value ? { file: e.target.value, volume: sb.music?.volume ?? 0.35 } : null })}>
@@ -299,9 +312,17 @@ export function Studio({ initialSlug }: { initialSlug: string | null }) {
             <button className="btn w-full py-2" disabled={!!packing} onClick={publish}>{packing ? 'Γράφει το Publish Pack…' : 'Generate Publish Pack'}</button>
             {(project.pack.markdown || project.pack.thumbnail) && <p className="mt-2 flex gap-4 text-[13px] text-olive">{([['publish-pack.md', project.pack.markdown], ['thumbnail.jpg', project.pack.thumbnail]] as const).map(([n, u]) => u && <a key={n} className="underline underline-offset-4" href={u} target="_blank">{n}</a>)}</p>}
           </div>
-          <SubtitlePanel key={slug} sb={sb} preset={preset} presets={subs} onChange={(subtitleStyle) => patch({ subtitleStyle })}
+          {missingSfx.length > 0 && <p role="alert" className="mt-2 text-[13px] text-brick">Λείπει από το public/sfx: {missingSfx.join(', ')}. Το render θα σταματήσει μέχρι να το βάλεις ή να διαλέξεις άλλο.</p>}
+          <div role="tablist" aria-label="Ρυθμίσεις" className="mt-5 grid grid-cols-2 border-b border-line">
+            {([['subtitles', 'Υπότιτλοι'], ['bumpers', 'Intro & Outro']] as const).map(([k, l]) => <button key={k} role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls="tab-panel" onClick={() => setTab(k)} className={`-mb-px border-b-2 py-2 font-semibold ${tab === k ? 'border-olive text-olive' : 'border-transparent text-mute hover:text-bone'}`}>{l}</button>)}
+          </div>
+          <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`} className="pt-4">
+          {tab === 'bumpers' && brand && <BumperPanel key={slug} sb={sb} preset={preset} brand={brand} assets={project.assets} sfx={sfx} view={view} onChange={patch} onPreview={previewAt}
+            onSave={async (intro, outro) => setBrand(await api<BrandProps>('/api/brand/bumpers', 'PUT', { intro, outro }))} />}
+          {tab === 'subtitles' && <SubtitlePanel key={slug} sb={sb} preset={preset} presets={subs} onChange={(subtitleStyle) => patch({ subtitleStyle })}
             onSave={async (p) => { const own = slug, r = await api<{ presets: SubtitlePreset[]; id: string }>('/api/subtitle-presets', 'POST', p); setSubs(r.presets); if (slugRef.current === own) edit((s) => ({ ...s, subtitleStyle: applySubtitlePreset(r.presets.find((x) => x.id === r.id)!, s.accentColor) })); return r.id; }}
-            onDelete={async (id) => setSubs((await api<{ presets: SubtitlePreset[] }>('/api/subtitle-presets', 'DELETE', { id })).presets)} />
+            onDelete={async (id) => setSubs((await api<{ presets: SubtitlePreset[] }>('/api/subtitle-presets', 'DELETE', { id })).presets)} />}
+          </div>
           <div className="mt-4 space-y-1.5 text-[13px] text-mute">
             {missing > 0 && <p>Λείπουν {missing} εικόνες. Στη θέση τους μπαίνει χρώμα του preset.</p>}
           </div>

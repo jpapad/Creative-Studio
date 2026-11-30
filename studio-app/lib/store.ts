@@ -30,6 +30,8 @@ export async function loadPresets(): Promise<Preset[]> {
 }
 export const MUSIC = path.join(APP, 'public', 'music');
 export const musicFiles = async () => (await fs.readdir(MUSIC).catch(() => [] as string[])).filter((f) => /\.mp3$/i.test(f) && !f.startsWith('.')).sort((a, b) => a.localeCompare(b, 'el'));
+export const SFX = path.join(APP, 'public', 'sfx');
+export const sfxFiles = async () => (await fs.readdir(SFX).catch(() => [] as string[])).filter((f) => /\.mp3$/i.test(f) && !f.startsWith('.')).sort((a, b) => a.localeCompare(b, 'el'));
 export const loadPreset = async (id: string) => (await loadPresets()).find((p) => p.id === id)!;
 
 export async function readEnv() {

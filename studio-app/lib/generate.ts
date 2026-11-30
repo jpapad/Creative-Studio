@@ -11,7 +11,7 @@ import { restyle } from './theme.ts';
 import { loadSubtitlePresets } from './subtitle-presets.ts';
 import { applySubtitlePreset, suggestedSubtitle } from './subtitle.ts';
 import { applySteam, STEAM_RULE, TEMPERATURES } from './steam.ts';
-import { outroFrames } from './brand.ts';
+import { resolveOutro } from './bumpers.ts';
 
 export const MODEL = 'claude-opus-5-5';
 const TIMEOUT = 5 * 60_000;
@@ -72,7 +72,7 @@ ${JSON.stringify({ id: preset.id, label: preset.label, narrationTone: preset.nar
 - midjourneyPrompt: αγγλικά, μόνο το θέμα. Μην επαναλαμβάνεις τίποτα από το styleSuffix. Ισχύουν ο αυστηρός κανόνας υλικών και ο κανόνας ατμού παρακάτω.
 - topBadge: σε συνταγή «ΒΗΜΑ 01», «ΒΗΜΑ 02»… στα βήματα εκτέλεσης και null αλλού.
 - listCard: σε συνταγή, ακριβώς μία σκηνή, με items κενό (χρησιμοποιούνται τα ingredients). Αν τα υλικά είναι πάνω από 12, βάλε στα items τα 12 σημαντικότερα. Σε άλλο θέμα, τα δικά του στοιχεία στα items ή null.
-- endCard: ${outroFrames(brand) && !preset.rules.requireEndCard ? 'null παντού. Το studio προσθέτει μόνο του brand outro.' : 'μόνο στην τελευταία σκηνή.'} Μην εφευρίσκεις διευθύνσεις, ονόματα σελίδων, τιμές ή προσφορές.
+- endCard: ${resolveOutro({}, brand.brand).enabled && !preset.rules.requireEndCard ? 'null παντού. Το studio προσθέτει μόνο του brand outro.' : 'μόνο στην τελευταία σκηνή.'} Μην εφευρίσκεις διευθύνσεις, ονόματα σελίδων, τιμές ή προσφορές.
 - notes: σύντομες παρατηρήσεις στα ελληνικά για ό,τι έλειπε ή ήταν ασαφές στην πηγή και πώς το χειρίστηκες. Κενό αν δεν υπάρχει κάτι.
 
 ${INGREDIENT_RULE}
@@ -200,7 +200,7 @@ export function toStoryboard(d: Draft, input: GenerateInput, all: Preset[]): Sto
   return parseStoryboard({ preset: preset.id, aspectRatio, title, meta: d.meta, accentColor: preset.colors.accent, ingredients: d.ingredients, scenes });
 }
 
-export async function generateProject(body: { title: string; preset: string; aspectRatio: Aspect; source: string }, signal: AbortSignal) {
+export async function generateProject(body: { title: string; preset: string; aspectRatio: Aspect; source: string; recipeUrl?: string }, signal: AbortSignal) {
   const all = await loadPresets();
   const preset = all.find((p) => p.id === body.preset);
   if (!preset) throw new UserError('Άγνωστο preset');
@@ -208,6 +208,8 @@ export async function generateProject(body: { title: string; preset: string; asp
   const { system, user } = await buildPrompt(input);
   const { data: draft, provider } = await askClaude(system, user, JSON_SCHEMA, draftSchema, signal);
   const sb = toStoryboard(draft, input, all);
+  // Από την εισαγωγή URL: εκεί θα δείχνει το QR του outro.
+  if (body.recipeUrl) sb.outroConfig = { recipeUrl: body.recipeUrl };
   // Χαλασμένο subtitle-presets.json δεν πετά ένα έτοιμο storyboard: μένει η εμφάνιση του video preset.
   const sub = suggestedSubtitle(preset, await loadSubtitlePresets().catch(() => []));
   if (sub) sb.subtitleStyle = applySubtitlePreset(sub, sb.accentColor);

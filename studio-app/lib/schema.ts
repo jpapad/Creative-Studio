@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { introSchema, outroSchema } from './bumpers.ts';
 
 export const PRESET_IDS = ['recipe-editorial', 'folklore-heritage', 'paper-cut', 'travel-guide', 'product-ad', 'dark-documentary', 'clay-miniature'] as const;
 export const MOTIONS = ['zoom-in', 'zoom-out', 'pan-left', 'pan-right', 'pan-up', 'pan-down', 'drift', 'static'] as const;
@@ -76,6 +77,9 @@ export const storyboardSchema = z.object({
   music: z.object({ file: z.string().min(1), volume: z.number().min(0).max(1).default(0.35) }).nullable().default(null),
   /** Ό,τι λείπει συμπληρώνεται από το preset (lib/subtitle.ts). */
   subtitleStyle: subtitleSchema.partial().optional(),
+  /** Μόνο ό,τι διαφέρει από τα defaults του brand (lib/bumpers.ts). */
+  introConfig: introSchema.partial().optional(),
+  outroConfig: outroSchema.partial().optional(),
   scenes: z.array(sceneSchema).min(1).max(99),
 });
 

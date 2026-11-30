@@ -154,9 +154,9 @@ export function parseRecipe(html: Buffer, url: string, charset?: string): Import
   const ld = fromJsonLd($, base); // πριν το fromHtml, που αφαιρεί τα scripts
   const page = fromHtml($, base);
   const title = clip(ld?.title || page.title, MAX_TITLE);
-  if (ld) return { title, meta: ld.meta, ingredients: ld.ingredients, instructions: ld.instructions, rawText: page.rawText, heroImageUrl: ld.heroImageUrl ?? page.heroImageUrl, source: 'json-ld' };
+  if (ld) return { title, meta: ld.meta, ingredients: ld.ingredients, instructions: ld.instructions, rawText: page.rawText, heroImageUrl: ld.heroImageUrl ?? page.heroImageUrl, url, source: 'json-ld' };
   if (page.rawText.length < 100) throw new UserError('Δεν βρέθηκε κείμενο συνταγής στη σελίδα. Ίσως φορτώνει με JavaScript: επικόλλησε τη συνταγή χειροκίνητα.', 422);
-  return { title, meta: { ...NO_META }, ingredients: [], instructions: [], rawText: page.rawText, heroImageUrl: page.heroImageUrl, source: 'html-fallback' };
+  return { title, meta: { ...NO_META }, ingredients: [], instructions: [], rawText: page.rawText, heroImageUrl: page.heroImageUrl, url, source: 'html-fallback' };
 }
 
 export async function importRecipe(input: string, signal?: AbortSignal) {

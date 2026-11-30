@@ -28,7 +28,8 @@
 - **Κάδρο και κίνηση ανά σκηνή**, ώστε το θέμα να μένει στο κέντρο και στο 9:16.
 - **Φωνή** από ElevenLabs με χρονισμό ανά λέξη, ή δικό σου mp3.
 - **Μουσική** που χαμηλώνει μόνη της όταν ακούγεται φωνή.
-- **Brand:** watermark και κάρτα κλεισίματος σε όλα τα βίντεο.
+- **Brand:** watermark σε όλα τα βίντεο.
+- **Intro & Outro:** 7 templates για άνοιγμα και 7 για κλείσιμο, με φίλτρο ανά κατηγορία, με logo, QR code προς τη συνταγή, ήχους εισόδου και προεπιλογές στο Brand Kit.
 - **Publish pack:** κείμενα για άρθρο, YouTube, Instagram και TikTok, μαζί με thumbnail.
 
 ## Απαιτήσεις
@@ -108,6 +109,8 @@ npm run dev
 Οι αλλαγές σώζονται αυτόματα. Σκηνές και αρχεία που διαγράφεις μετακινούνται στο `.trash` του project.
 
 **Δική σου μουσική:** βάλε mp3 στο `studio-app/public/music/`. Βεβαιώσου ότι έχεις δικαίωμα χρήσης.
+
+**Intro και outro:** άνοιξε την καρτέλα «Intro & Outro» κάτω από το preview, φίλτραρε (Συνταγές, Social 9:16, Editorial/Doc), διάλεξε template και πάτησε Preview. Νέα templates δηλώνονται στο `studio-app/lib/bumper-catalog.ts`. Με «Αποθήκευση ως Default στο Brand Kit» οι επιλογές ισχύουν σε όσα projects δεν έχουν δικές τους. Αν το project δημιουργήθηκε από URL συνταγής, το QR code δείχνει ήδη σε αυτή. Δικοί σου ήχοι: mp3 έως 4 δευτ. στο `studio-app/public/sfx/`.
 
 **Αν το Midjourney προσθέσει υλικό που δεν ζήτησες**, γράψε στο τέλος του prompt π.χ. `--no parsley`. Οι δικές σου σημαίες διατηρούνται και μετά το Regenerate Prompt.
 
@@ -203,7 +206,8 @@ creative-studio/
 │   ├── lib/                     λογική, schema, αποθήκευση
 │   ├── remotion/                σύνθεση του βίντεο
 │   ├── scripts/                 γραμμή εντολών
-│   └── public/music/            μουσικές υπόκρουσης
+│   ├── public/music/            μουσικές υπόκρουσης
+│   └── public/sfx/              ήχοι εισόδου για intro και outro
 ├── videos/<slug>/               τα projects σου (εκτός git)
 │   ├── storyboard.json
 │   ├── prompts.md
@@ -211,7 +215,7 @@ creative-studio/
 │   ├── audio/NN.mp3
 │   ├── final-16x9.mp4, final-9x16.mp4
 │   └── publish-pack.md, thumbnail.jpg
-├── brand.json                   watermark και outro (εκτός git)
+├── brand.json                   watermark και προεπιλογές intro/outro (εκτός git)
 └── brand/logo.png               (εκτός git)
 ```
 

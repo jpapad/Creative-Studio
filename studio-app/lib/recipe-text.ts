@@ -1,7 +1,7 @@
 export type RecipeMeta = { prepTime: string; cookTime: string; totalTime: string; recipeYield: string };
 export type ImportedRecipe = {
   title: string; meta: RecipeMeta; ingredients: string[]; instructions: string[];
-  rawText: string; heroImageUrl: string | null; source: 'json-ld' | 'html-fallback';
+  rawText: string; heroImageUrl: string | null; url: string; source: 'json-ld' | 'html-fallback';
 };
 
 /** Όρια του /api/projects/generate. */
