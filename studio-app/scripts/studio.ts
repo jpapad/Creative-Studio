@@ -7,6 +7,8 @@ import { applyPreset, restyle } from '../lib/theme.ts';
 import { loadPresets, parseStoryboard, projectDir, readProject, writeStoryboard } from '../lib/store.ts';
 import { loadSubtitlePresets } from '../lib/subtitle-presets.ts';
 import { applySubtitlePreset, suggestedSubtitle } from '../lib/subtitle.ts';
+import { stepDefaults } from '../lib/step-presets.ts';
+import { autoNumber } from '../lib/steps.ts';
 import { elevenReady, generateVoiceover } from '../lib/voiceover.ts';
 
 const [cmd, slug = ''] = process.argv.slice(2);
@@ -21,10 +23,11 @@ try {
     const all = await loadPresets(), preset = all.find((p) => p.id === sb.preset)!;
     for (const s of sb.scenes) if (s.midjourneyPrompt.trim()) s.midjourneyPrompt = restyle(s.midjourneyPrompt, preset, sb.aspectRatio, all);
     // Νέο project (δεν έχει ξαναπεράσει από εδώ): προτεινόμενο subtitle preset. Τα υπάρχοντα μένουν όπως είναι.
-    const isNew = !sb.subtitleStyle && !(await fs.stat(path.join(dir, 'prompts.md')).catch(() => null));
+    const first = !(await fs.stat(path.join(dir, 'prompts.md')).catch(() => null)), isNew = first && !sb.subtitleStyle;
+    if (first) sb.stepStyle = { ...stepDefaults(sb.preset), ...sb.stepStyle };
     const sub = isNew ? suggestedSubtitle(preset, await loadSubtitlePresets()) : undefined;
     if (sub) sb.subtitleStyle = applySubtitlePreset(sub, sb.accentColor);
-    await writeStoryboard(slug, sb);
+    await writeStoryboard(slug, first ? autoNumber(sb) : sb);
     console.log('✓ storyboard.json, prompts.md, images/, audio/');
   }
   if (cmd === 'restyle') {

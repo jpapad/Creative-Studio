@@ -1,3 +1,4 @@
+import { moveSteps } from './step-presets.ts';
 import { moveSubtitle } from './subtitle.ts';
 import type { Motion, Preset, Scene, Storyboard, SubtitlePreset } from './schema.ts';
 
@@ -59,6 +60,7 @@ export function applyPreset(sb: Storyboard, next: Preset, all: Preset[], subs: S
   return enforceRules({
     ...sb, preset: next.id, accentColor: keepAccent ? sb.accentColor : next.colors.accent,
     subtitleStyle: moveSubtitle(sb, prev, next, keepAccent ? sb.accentColor : next.colors.accent, subs),
+    stepStyle: moveSteps(sb, prev.id, next.id),
     scenes: sb.scenes.map((s, i) => ({
       ...s,
       motion: ownMotion ? s.motion : (at(next.motion.sequence, i) as Motion),

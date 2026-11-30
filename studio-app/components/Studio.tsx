@@ -11,6 +11,8 @@ import { BumperPanel, type Sfx } from './BumperPanel';
 import { BrandSettings } from './BrandSettings';
 import { NewProject } from './NewProject';
 import { applySubtitlePreset } from '@/lib/subtitle';
+import { StepPanel } from './StepPanel';
+import { autoNumber, isStep, setStep } from '@/lib/steps';
 import { SubtitlePanel } from './SubtitlePanel';
 import { ListField, SceneCard, type SceneActions } from './SceneCard';
 
@@ -23,7 +25,7 @@ export function Studio({ initialSlug }: { initialSlug: string | null }) {
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [presets, setPresets] = useState<Preset[]>([]);
   const [sfx, setSfx] = useState<Sfx[]>([]);
-  const [tab, setTab] = useState<'subtitles' | 'bumpers'>('subtitles');
+  const [tab, setTab] = useState<'subtitles' | 'steps' | 'bumpers'>('subtitles');
   const [subs, setSubs] = useState<SubtitlePreset[]>([]);
   const [eleven, setEleven] = useState({ key: false, voice: false });
   const [project, setProject] = useState<Project | null>(null);
@@ -174,11 +176,13 @@ export function Studio({ initialSlug }: { initialSlug: string | null }) {
     prompt: async () => {
       const own = slugRef.current;
       await enqueue(() => saveNow());
-      const r = await api<{ midjourneyPrompt: string }>(`/api/projects/${own}/scenes/prompt`, 'POST', { id: scene.id });
+      const r = await api<{ midjourneyPrompt: string; stageTag: string | null }>(`/api/projects/${own}/scenes/prompt`, 'POST', { id: scene.id });
       if (slugRef.current !== own) return;
       // Αν άλλαξε στο μεταξύ preset ή format, το στυλ ακολουθεί το τωρινό.
-      edit((s) => { const p = presetOf(s.preset); return { ...s, scenes: s.scenes.map((x) => (x.id === scene.id ? { ...x, midjourneyPrompt: p ? restyle(r.midjourneyPrompt, p, s.aspectRatio, presets) : r.midjourneyPrompt } : x)) }; });
+      edit((s) => { const p = presetOf(s.preset); return { ...s, scenes: s.scenes.map((x) => (x.id === scene.id ? { ...x, midjourneyPrompt: p ? restyle(r.midjourneyPrompt, p, s.aspectRatio, presets) : r.midjourneyPrompt, /* Ό,τι έγραψες εσύ δεν αντικαθίσταται. */ stageTag: x.stageTag?.trim() || !isStep(x) ? x.stageTag : r.stageTag } : x)) }; });
     },
+    step: (on) => edit((s) => setStep(s, scene.id, on)),
+    renumber: () => { if (draft.current && autoNumber(draft.current) !== draft.current) edit(autoNumber); },
     select: () => { if (activeId !== scene.id) { setActiveId(scene.id); setSeek((x) => ({ index: i, n: (x?.n ?? 0) + 1 })); } },
     error: setError,
   });
@@ -313,12 +317,13 @@ export function Studio({ initialSlug }: { initialSlug: string | null }) {
             {(project.pack.markdown || project.pack.thumbnail) && <p className="mt-2 flex gap-4 text-[13px] text-olive">{([['publish-pack.md', project.pack.markdown], ['thumbnail.jpg', project.pack.thumbnail]] as const).map(([n, u]) => u && <a key={n} className="underline underline-offset-4" href={u} target="_blank">{n}</a>)}</p>}
           </div>
           {missingSfx.length > 0 && <p role="alert" className="mt-2 text-[13px] text-brick">Λείπει από το public/sfx: {missingSfx.join(', ')}. Το render θα σταματήσει μέχρι να το βάλεις ή να διαλέξεις άλλο.</p>}
-          <div role="tablist" aria-label="Ρυθμίσεις" className="mt-5 grid grid-cols-2 border-b border-line">
-            {([['subtitles', 'Υπότιτλοι'], ['bumpers', 'Intro & Outro']] as const).map(([k, l]) => <button key={k} role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls="tab-panel" onClick={() => setTab(k)} className={`-mb-px border-b-2 py-2 font-semibold ${tab === k ? 'border-olive text-olive' : 'border-transparent text-mute hover:text-bone'}`}>{l}</button>)}
+          <div role="tablist" aria-label="Ρυθμίσεις" className="mt-5 grid grid-cols-3 border-b border-line">
+            {([['subtitles', 'Υπότιτλοι'], ['steps', 'Step Style'], ['bumpers', 'Intro & Outro']] as const).map(([k, l]) => <button key={k} role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls="tab-panel" onClick={() => setTab(k)} className={`-mb-px border-b-2 py-2 font-semibold ${tab === k ? 'border-olive text-olive' : 'border-transparent text-mute hover:text-bone'}`}>{l}</button>)}
           </div>
           <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`} className="pt-4">
           {tab === 'bumpers' && brand && <BumperPanel key={slug} sb={sb} preset={preset} brand={brand} assets={project.assets} sfx={sfx} view={view} onChange={patch} onPreview={previewAt}
             onSave={async (intro, outro) => setBrand(await api<BrandProps>('/api/brand/bumpers', 'PUT', { intro, outro }))} />}
+          {tab === 'steps' && <StepPanel key={slug} sb={sb} preset={preset} assets={project.assets} view={view} onChange={edit} onShow={(index) => { setActiveId(sb.scenes[index].id); setSeek((x) => ({ index, n: (x?.n ?? 0) + 1 })); }} />}
           {tab === 'subtitles' && <SubtitlePanel key={slug} sb={sb} preset={preset} presets={subs} onChange={(subtitleStyle) => patch({ subtitleStyle })}
             onSave={async (p) => { const own = slug, r = await api<{ presets: SubtitlePreset[]; id: string }>('/api/subtitle-presets', 'POST', p); setSubs(r.presets); if (slugRef.current === own) edit((s) => ({ ...s, subtitleStyle: applySubtitlePreset(r.presets.find((x) => x.id === r.id)!, s.accentColor) })); return r.id; }}
             onDelete={async (id) => setSubs((await api<{ presets: SubtitlePreset[] }>('/api/subtitle-presets', 'DELETE', { id })).presets)} />}

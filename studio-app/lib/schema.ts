@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { introSchema, outroSchema } from './bumpers.ts';
+import { stepSchema } from './step-presets.ts';
 
 export const PRESET_IDS = ['recipe-editorial', 'folklore-heritage', 'paper-cut', 'travel-guide', 'product-ad', 'dark-documentary', 'clay-miniature'] as const;
 export const MOTIONS = ['zoom-in', 'zoom-out', 'pan-left', 'pan-right', 'pan-up', 'pan-down', 'drift', 'static'] as const;
@@ -39,6 +40,8 @@ export const sceneSchema = z.object({
   /** Ποιο μέρος της εικόνας μένει στο κάδρο όταν κόβεται. */
   objectPosition: z.enum(OBJECT_POSITIONS).default('center'),
   topBadge: z.string().nullable().default(null),
+  /** Σύντομη ετικέτα δράσης για τα βήματα: «Σοτάρισμα», «Ψήσιμο». */
+  stageTag: z.string().nullable().default(null),
   /** Κενό items = τα ingredients του project. */
   listCard: z.object({ title: z.string().default('Υλικά'), items: z.array(z.string()).default([]) }).nullable().default(null),
   endCard: z.object({ headline: z.string().default(''), subline: z.string().default(''), cta: z.string().default(''), /** Μπήκε αυτόματα από τον κανόνα του preset. */ auto: z.boolean().optional() }).nullable().default(null),
@@ -80,6 +83,8 @@ export const storyboardSchema = z.object({
   /** Μόνο ό,τι διαφέρει από τα defaults του brand (lib/bumpers.ts). */
   introConfig: introSchema.partial().optional(),
   outroConfig: outroSchema.partial().optional(),
+  /** Εμφάνιση των «ΒΗΜΑ 01» (lib/step-presets.ts). Αν λείπει, το badge του video preset. */
+  stepStyle: stepSchema.partial().optional(),
   scenes: z.array(sceneSchema).min(1).max(99),
 });
 

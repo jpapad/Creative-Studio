@@ -7,7 +7,7 @@ import type { Scene } from '../lib/schema';
 import { boxStyle, charWidth, subtitleLook, wordStyle } from './subtitle-look';
 import { clamp, type Theme } from './theme';
 
-export const Captions: React.FC<{ scene: Scene; isTitle: boolean; theme: Theme }> = ({ scene, isTitle, theme }) => {
+export const Captions: React.FC<{ scene: Scene; /** Ύψος που πιάνει το badge πάνω αριστερά. */ badge: number; isTitle: boolean; theme: Theme }> = ({ scene, badge, isTitle, theme }) => {
   const t = useCurrentFrame() / FPS;
   const { captions: c, texture } = theme.preset;
   const { subtitle: st, portrait } = theme;
@@ -32,7 +32,6 @@ export const Captions: React.FC<{ scene: Scene; isTitle: boolean; theme: Theme }
   const at = t - line.start;
   const pop = anim === 'pop' ? interpolate(at, [0, 0.09, 0.16], [0.78, 1.05, 1], clamp) : anim === null && effect === 'keyword' ? interpolate(at, [0, 0.1], [0.9, 1], clamp) : 1;
   const opacity = anim === 'fade' ? Math.min(interpolate(at, [0, 0.16], [0, 1], clamp), interpolate(line.end - t, [0, 0.12], [0, 1], clamp)) : 1;
-  const badge = scene.topBadge ? 130 : 0;
   const top = Math.max(portrait ? 230 : texture.letterbox ? 150 : 84, theme.reserveTop ?? 0) + badge;
   return (
     <AbsoluteFill style={{ justifyContent: { bottom: 'flex-end', center: 'center', top: 'flex-start' }[position], alignItems: 'center', padding: position === 'bottom' ? `0 ${side}px ${c.bottom[k]}px` : position === 'top' ? `${top}px ${side}px 0` : `0 ${side}px` }}>

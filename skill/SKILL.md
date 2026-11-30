@@ -65,6 +65,7 @@ Root: `/Users/jpapad/Desktop/projects/creative-studio/`
       "durationInSeconds": 5,
       "motion": "zoom-in",
       "topBadge": null,
+      "stageTag": null,
       "listCard": null,
       "endCard": null
     }
@@ -79,6 +80,8 @@ Root: `/Users/jpapad/Desktop/projects/creative-studio/`
 - `objectPosition`: `center` (προεπιλογή) `left` `right` `top` `bottom`. Ποιο μέρος της εικόνας μένει στο κάδρο όταν κόβεται, κυρίως 16:9 εικόνα σε 9:16. Μην το γράφεις πριν υπάρξουν εικόνες.
 - `subtitleStyle` (στο επίπεδο του project): `{ "position": "bottom|center|top", "fontSize": 44, "styleMode": "classic|box|karaoke|outline|neon", "textColor": "#rrggbb", "highlightColor": "#rrggbb" }`. Μην το γράφεις: σε νέο project το `finalize` εφαρμόζει το `defaultSubtitlePresetId` του video preset. Αν ο χρήστης ζητήσει άλλο στυλ, αντίγραψε όλα τα πεδία του από το `skill/subtitle-presets.json` (εκτός από `id`, `name`, `description`, `builtin`), βάλε το id στο `presetId` και, όπου `highlightColor` είναι `accent`, γράψε το `accentColor`. Σε υπάρχον project κράτα το όπως είναι, εκτός αν ζητηθεί αλλαγή. `fontSize` 24–96, σε px του 16:9.
 - `topBadge`: `"ΒΗΜΑ 01"` ή `null`.
+- `stageTag`: μόνο σε σκηνές με «ΒΗΜΑ», η ενέργεια του βήματος σε 1–2 λέξεις, ουσιαστικό σε ονομαστική (`"Προετοιμασία"`, `"Σοτάρισμα"`, `"Ψήσιμο"`), αλλιώς `null`.
+- `stepStyle` (στο επίπεδο του project): `{ "presetId": "editorial-pill|progress-counter|paper-tag|bold-stamp|minimal-line|classic", "showStepLabel": true, "autoRenumber": true, "showStageTag": true }`. Μην το γράφεις: σε νέο project το `finalize` βάζει τα defaults του video preset. Σε υπάρχον project κράτα το όπως είναι, εκτός αν ζητηθεί αλλαγή. Αν λείπει, φαίνεται το αρχικό badge του video preset. Τα presets ορίζονται στο `studio-app/lib/step-presets.ts`.
 - `listCard`: `{ "title": "Υλικά", "items": [] }` ή `null`. Κενά items = τα `ingredients`.
 - `endCard`: `{ "headline": "", "subline": "", "cta": "" }` ή `null`. Στο `product-ad` μπαίνει αυτόματα αν λείπει. **Αν το `brand.json` έχει `outroConfig.enabled: true`, βάλε `null`** (εκτός από το `product-ad`): το render προσθέτει μόνο του το outro μετά την τελευταία σκηνή και θα έβγαιναν δύο.
 - `introConfig`, `outroConfig` (στο επίπεδο του project, προαιρετικά): **μόνο ό,τι διαφέρει** από το `brand.json`. Μην τα γράφεις αν δεν ζητηθεί, με μία εξαίρεση: αν η συνταγή ήρθε από URL, βάλε `"outroConfig": { "recipeUrl": "https://…" }` ώστε το QR να δείχνει στη σελίδα της. Σε υπάρχον project κράτα τα όπως είναι.

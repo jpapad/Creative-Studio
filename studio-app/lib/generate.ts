@@ -11,6 +11,8 @@ import { restyle } from './theme.ts';
 import { loadSubtitlePresets } from './subtitle-presets.ts';
 import { applySubtitlePreset, suggestedSubtitle } from './subtitle.ts';
 import { applySteam, STEAM_RULE, TEMPERATURES } from './steam.ts';
+import { stepDefaults } from './step-presets.ts';
+import { autoNumber, cleanTag, isStep } from './steps.ts';
 import { resolveOutro } from './bumpers.ts';
 
 export const MODEL = 'claude-opus-5-5';
@@ -21,7 +23,7 @@ const draftSchema = z.object({
   meta: z.string(),
   ingredients: z.array(z.string()),
   scenes: z.array(z.object({
-    narration: z.string(), temperature: z.enum(TEMPERATURES), midjourneyPrompt: z.string(), topBadge: z.string().nullable(),
+    narration: z.string(), temperature: z.enum(TEMPERATURES), midjourneyPrompt: z.string(), topBadge: z.string().nullable(), stageTag: z.string().nullable(),
     listCard: z.object({ title: z.string(), items: z.array(z.string()) }).nullable(),
     endCard: z.object({ headline: z.string(), subline: z.string(), cta: z.string() }).nullable(),
   })),
@@ -33,7 +35,7 @@ export const obj = (properties: Record<string, object>) => ({ type: 'object', pr
 const orNull = (s: object) => ({ anyOf: [s, { type: 'null' }] });
 export const JSON_SCHEMA = obj({
   meta: str, ingredients: strs,
-  scenes: { type: 'array', items: obj({ narration: str, temperature: { type: 'string', enum: [...TEMPERATURES] }, midjourneyPrompt: str, topBadge: orNull(str), listCard: orNull(obj({ title: str, items: strs })), endCard: orNull(obj({ headline: str, subline: str, cta: str })) }) },
+  scenes: { type: 'array', items: obj({ narration: str, temperature: { type: 'string', enum: [...TEMPERATURES] }, midjourneyPrompt: str, topBadge: orNull(str), stageTag: orNull(str), listCard: orNull(obj({ title: str, items: strs })), endCard: orNull(obj({ headline: str, subline: str, cta: str })) }) },
   notes: strs,
 });
 
@@ -46,6 +48,8 @@ export const INGREDIENT_RULE = `ΑΥΣΤΗΡΟΣ ΚΑΝΟΝΑΣ ΥΛΙΚΩΝ γ�
 5. Το πιάτο της πρώτης και της τελευταίας σκηνής δείχνει μόνο υλικά της συνταγής που φαίνονται όντως στο τελικό πιάτο.
 6. Μη γράφεις αρνήσεις («no parsley», «without…»): το Midjourney τις διαβάζει ως θέμα.
 Πριν απαντήσεις, έλεγξε κάθε τρόφιμο του prompt ένα προς ένα και αφαίρεσε όποιο δεν αντιστοιχεί σε υλικό.`;
+
+export const STAGE_RULE = 'μόνο σε βήμα εκτέλεσης συνταγής, η κύρια ενέργεια του narration σε 1–2 ελληνικές λέξεις, ουσιαστικό σε ονομαστική, έως 24 χαρακτήρες: «Προετοιμασία», «Σοτάρισμα», «Ψήσιμο», «Σερβίρισμα». null αν δεν ταιριάζει σύντομη ετικέτα.';
 
 export type GenerateInput = { title: string; preset: Preset; aspectRatio: Aspect; source: string };
 
@@ -71,6 +75,7 @@ ${JSON.stringify({ id: preset.id, label: preset.label, narrationTone: preset.nar
 - narration: φυσικά προφορικά ελληνικά. Αριθμοί και μονάδες ολογράφως, στο σωστό γένος και πτώση («στους εκατόν ογδόντα βαθμούς», «μιάμιση κουταλιά»). Διάβασέ την νοερά δυνατά: να ρέει από τη μία σκηνή στην επόμενη, χωρίς επαναλαμβανόμενη αρχή προτάσεων. Στα βήματα κράτα έναν ρηματικό τύπο από την αρχή ως το τέλος (προστακτική β΄ πληθυντικού: «σοτάρετε», «ρίξτε», «προσθέστε»). Μην προσθέτεις υλικά, κινήσεις ή συμβουλές που δεν υπάρχουν στην πηγή, ούτε στο σερβίρισμα.
 - midjourneyPrompt: αγγλικά, μόνο το θέμα. Μην επαναλαμβάνεις τίποτα από το styleSuffix. Ισχύουν ο αυστηρός κανόνας υλικών και ο κανόνας ατμού παρακάτω.
 - topBadge: σε συνταγή «ΒΗΜΑ 01», «ΒΗΜΑ 02»… στα βήματα εκτέλεσης και null αλλού.
+- stageTag: ${STAGE_RULE} null σε κάθε σκηνή χωρίς «ΒΗΜΑ».
 - listCard: σε συνταγή, ακριβώς μία σκηνή, με items κενό (χρησιμοποιούνται τα ingredients). Αν τα υλικά είναι πάνω από 12, βάλε στα items τα 12 σημαντικότερα. Σε άλλο θέμα, τα δικά του στοιχεία στα items ή null.
 - endCard: ${resolveOutro({}, brand.brand).enabled && !preset.rules.requireEndCard ? 'null παντού. Το studio προσθέτει μόνο του brand outro.' : 'μόνο στην τελευταία σκηνή.'} Μην εφευρίσκεις διευθύνσεις, ονόματα σελίδων, τιμές ή προσφορές.
 - notes: σύντομες παρατηρήσεις στα ελληνικά για ό,τι έλειπε ή ήταν ασαφές στην πηγή και πώς το χειρίστηκες. Κενό αν δεν υπάρχει κάτι.
@@ -192,12 +197,12 @@ export function toStoryboard(d: Draft, input: GenerateInput, all: Preset[]): Sto
   const scenes = d.scenes.filter((s) => s.narration.trim() || s.midjourneyPrompt.trim()).slice(0, 40).map((s, i): Partial<Scene> => ({
     id: `s${i + 1}`, narration: s.narration.trim().replaceAll('*', ''), midjourneyPrompt: restyle(applySteam(s.midjourneyPrompt, s.temperature), preset, aspectRatio, all),
     durationInSeconds: Math.round(Math.min(60, Math.max(3, words(s.narration) / 2.3 + 0.6)) * 10) / 10,
-    motion: preset.motion.sequence[i % preset.motion.sequence.length], topBadge: s.topBadge?.trim() || null,
+    motion: preset.motion.sequence[i % preset.motion.sequence.length], topBadge: s.topBadge?.trim() || null, stageTag: isStep(s) ? cleanTag(s.stageTag) : null,
     // Κάρτα χωρίς στοιχεία και χωρίς υλικά θα έβγαινε άδεια.
     listCard: s.listCard && (s.listCard.items.length || d.ingredients.length) ? s.listCard : null, endCard: s.endCard,
   }));
   if (scenes.length < 2) throw new UserError('Το κείμενο δεν έφτασε για storyboard. Πρόσθεσε περισσότερα στοιχεία.', 422);
-  return parseStoryboard({ preset: preset.id, aspectRatio, title, meta: d.meta, accentColor: preset.colors.accent, ingredients: d.ingredients, scenes });
+  return autoNumber(parseStoryboard({ preset: preset.id, aspectRatio, title, meta: d.meta, accentColor: preset.colors.accent, ingredients: d.ingredients, stepStyle: stepDefaults(preset.id), scenes }));
 }
 
 export async function generateProject(body: { title: string; preset: string; aspectRatio: Aspect; source: string; recipeUrl?: string }, signal: AbortSignal) {

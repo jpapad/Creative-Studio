@@ -5,13 +5,15 @@ import type { Asset, Motion, Preset, Scene, Storyboard } from '../lib/schema';
 import { captionPosition, subtitleStyle } from '../lib/subtitle';
 import { musicVolume } from '../lib/music';
 import type { BrandProps } from '../lib/brand';
+import { badgeSpace } from '../lib/steps';
 import { timeline } from '../lib/timeline';
 import { Watermark, watermarkBox } from './brand';
 import { SERIF } from './bumper-parts';
 import { Intro, INTRO_TAIL } from './Intro';
 import { Outro } from './Outro';
 import { Captions } from './captions';
-import { EndCard, ListCard, TitleCard, TopBadge } from './cards';
+import { EndCard, ListCard, TitleCard } from './cards';
+import { SceneBadge } from './steps';
 import { loadFonts } from './fonts';
 import { clamp, fam, FILM, on, PAPER, rgba, type Theme } from './theme';
 
@@ -103,7 +105,7 @@ const SceneView: React.FC<{ sb: Storyboard; scene: Scene; index: number; asset: 
           {showTitle && <TitleCard sb={sb} theme={theme} />}
           {scene.listCard && <ListCard title={scene.listCard.title} items={scene.listCard.items.length ? scene.listCard.items : sb.ingredients} theme={theme} />}
           {endCard && <EndCard card={endCard} theme={theme} />}
-          {scene.topBadge && <TopBadge text={scene.topBadge} theme={theme} />}
+          <SceneBadge sb={sb} index={index} theme={theme} />
         </>
       )}
       <AbsoluteFill style={{ background: '#000', opacity: dip }} />
@@ -161,7 +163,7 @@ export const Video: React.FC<VideoProps> = ({ storyboard, preset, assets, music,
       )}
       {storyboard.scenes.map((scene, i) => (
         <Sequence key={scene.id} from={introFrames + sceneStart(storyboard, i)} durationInFrames={sceneFrames(scene)} layout="none" name={`caption ${pad(i + 1)}`}>
-          <Captions scene={scene} isTitle={i === 0} theme={theme} />
+          <Captions scene={scene} badge={badgeSpace(storyboard, i, theme.portrait)} isTitle={i === 0} theme={theme} />
           {assets[i]?.audio && <Html5Audio key={assets[i].audio!} src={assets[i].audio!} />}
         </Sequence>
       ))}
