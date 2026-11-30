@@ -1,0 +1,89 @@
+{
+  "id": "folklore-heritage",
+  "label": "Folklore Heritage",
+  "narrationTone": "Αφηγητής παραμυθιού, νοσταλγικός χωρίς μελό. Τοπωνύμια, έθιμα και λέξεις της ντοπιολαλιάς.",
+  "midjourney": {
+    "styleSuffix": "nostalgic heritage documentary photography, warm sepia and earthy tones, authentic traditional Greek village atmosphere, stone architecture, handwoven textiles, soft natural light, subtle 35mm film grain --v 6.1 --stylize 220"
+  },
+  "defaultSubtitlePresetId": "heritage-cream",
+  "description": "Λαογραφικό ντοκουμέντο: σέπια, film grain, περγαμηνή, GFS Didot, αργή αφηγηματική κάμερα.",
+  "colors": {
+    "background": "#29221C",
+    "text": "#FEF3C7",
+    "accent": "#D97706",
+    "secondary": "#8A6A3F",
+    "card": "#29221C",
+    "cardText": "#F5E6C8",
+    "scrim": "#1A120B"
+  },
+  "fonts": {
+    "display": "GFS Didot",
+    "body": "Alegreya Variable",
+    "caption": "GFS Didot",
+    "displayWeight": 400
+  },
+  "motion": {
+    "intensity": 0.07,
+    "sequence": [
+      "zoom-out",
+      "pan-left"
+    ],
+    "easing": "linear"
+  },
+  "transition": {
+    "type": "fade",
+    "seconds": 1.1
+  },
+  "texture": {
+    "type": "film",
+    "opacity": 0.07,
+    "vignette": 0.5,
+    "letterbox": false,
+    "filter": "sepia(.32) saturate(.9) contrast(1.04)"
+  },
+  "card": {
+    "variant": "parchment",
+    "radius": 0,
+    "tilt": 0,
+    "marker": "ornament",
+    "title": "card",
+    "listTitle": "Υλικά"
+  },
+  "badge": {
+    "variant": "parchment",
+    "example": "ΒΗΜΑ 01"
+  },
+  "animation": "slow",
+  "captions": {
+    "mode": "plain",
+    "color": "#FEF3C7",
+    "highlight": "#FEF3C7",
+    "background": null,
+    "shadow": "soft",
+    "uppercase": false,
+    "weight": 400,
+    "size": [
+      48,
+      54
+    ],
+    "bottom": [
+      72,
+      390
+    ],
+    "maxChars": [
+      54,
+      40
+    ]
+  },
+  "rules": {
+    "requireEndCard": false,
+    "defaultCta": ""
+  },
+  "voice": {
+    "stability": 0.45,
+    "similarity_boost": 0.75,
+    "style": 0.3,
+    "use_speaker_boost": true,
+    "speed": 0.95
+  }
+}

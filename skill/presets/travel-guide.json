@@ -1,0 +1,89 @@
+{
+  "id": "travel-guide",
+  "label": "Travel Guide",
+  "narrationTone": "Δραστήρια και πρακτική. Τι βλέπω, πού πάω, τι δοκιμάζω. Ένα χρήσιμο στοιχείο ανά σκηνή.",
+  "midjourney": {
+    "styleSuffix": "cinematic travel photography, golden hour sunlight, breathtaking Mediterranean landscape, aerial drone or wide architectural perspective, National Geographic editorial style, rich natural colors, 24mm lens --v 6.1 --stylize 250"
+  },
+  "defaultSubtitlePresetId": "cinema-box",
+  "description": "Μοντέρνο περιοδικό ταξιδιού: condensed τίτλοι, πινακίδα τοποθεσίας, πλατιά πανοραμικά pans.",
+  "colors": {
+    "background": "#0C2230",
+    "text": "#FFFFFF",
+    "accent": "#0EA5E9",
+    "secondary": "#E0F2FE",
+    "card": "#FFFFFF",
+    "cardText": "#0F2430",
+    "scrim": "#04141E"
+  },
+  "fonts": {
+    "display": "Sofia Sans Extra Condensed Variable",
+    "body": "Commissioner Variable",
+    "caption": "Commissioner Variable",
+    "displayWeight": 800
+  },
+  "motion": {
+    "intensity": 0.24,
+    "sequence": [
+      "pan-right",
+      "pan-left"
+    ],
+    "easing": "linear"
+  },
+  "transition": {
+    "type": "slide",
+    "seconds": 0.4
+  },
+  "texture": {
+    "type": "none",
+    "opacity": 0,
+    "vignette": 0.12,
+    "letterbox": false,
+    "filter": "saturate(1.12) contrast(1.03)"
+  },
+  "card": {
+    "variant": "magazine",
+    "radius": 0,
+    "tilt": 0,
+    "marker": "number",
+    "title": "plain",
+    "listTitle": "Χρήσιμα tips"
+  },
+  "badge": {
+    "variant": "location",
+    "example": "📍 Οία, Σαντορίνη"
+  },
+  "animation": "slide",
+  "captions": {
+    "mode": "plain",
+    "color": "#FFFFFF",
+    "highlight": "#FFFFFF",
+    "background": null,
+    "shadow": "strong",
+    "uppercase": false,
+    "weight": 600,
+    "size": [
+      46,
+      52
+    ],
+    "bottom": [
+      56,
+      380
+    ],
+    "maxChars": [
+      58,
+      42
+    ]
+  },
+  "rules": {
+    "requireEndCard": false,
+    "defaultCta": ""
+  },
+  "voice": {
+    "stability": 0.45,
+    "similarity_boost": 0.75,
+    "style": 0.25,
+    "use_speaker_boost": true,
+    "speed": 1.05
+  }
+}

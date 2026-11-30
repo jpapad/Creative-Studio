@@ -1,0 +1,89 @@
+{
+  "id": "product-ad",
+  "label": "Product Ad",
+  "narrationTone": "Σύντομη και σίγουρη. Ένα όφελος ανά σκηνή, έως 12 λέξεις. Μόνο ισχυρισμοί που τεκμηριώνονται.",
+  "midjourney": {
+    "styleSuffix": "high-end commercial product photography, dramatic studio rim lighting, clean minimalist luxury pedestal, crisp macro details, dynamic reflections, advertising campaign aesthetic, 85mm lens --v 6.1 --stylize 200"
+  },
+  "defaultSubtitlePresetId": "neon-glow",
+  "description": "Γρήγορο εμπορικό μοντάζ: κοφτά cuts, spring κάρτες, υποχρεωτική EndCard με δυνατό CTA.",
+  "colors": {
+    "background": "#0B0F0E",
+    "text": "#FFFFFF",
+    "accent": "#10B981",
+    "secondary": "#D1FAE5",
+    "card": "#0B0F0E",
+    "cardText": "#FFFFFF",
+    "scrim": "#000000"
+  },
+  "fonts": {
+    "display": "Manrope Variable",
+    "body": "Manrope Variable",
+    "caption": "Manrope Variable",
+    "displayWeight": 800
+  },
+  "motion": {
+    "intensity": 0.18,
+    "sequence": [
+      "zoom-in",
+      "zoom-out"
+    ],
+    "easing": "ease-out"
+  },
+  "transition": {
+    "type": "cut",
+    "seconds": 0
+  },
+  "texture": {
+    "type": "none",
+    "opacity": 0,
+    "vignette": 0.15,
+    "letterbox": false,
+    "filter": "contrast(1.08) saturate(1.05)"
+  },
+  "card": {
+    "variant": "feature",
+    "radius": 20,
+    "tilt": 0,
+    "marker": "check",
+    "title": "plain",
+    "listTitle": "Χαρακτηριστικά"
+  },
+  "badge": {
+    "variant": "pill",
+    "example": "ΝΕΟ"
+  },
+  "animation": "snap",
+  "captions": {
+    "mode": "keyword",
+    "color": "#FFFFFF",
+    "highlight": "#10B981",
+    "background": null,
+    "shadow": "strong",
+    "uppercase": false,
+    "weight": 800,
+    "size": [
+      58,
+      62
+    ],
+    "bottom": [
+      70,
+      390
+    ],
+    "maxChars": [
+      34,
+      30
+    ]
+  },
+  "rules": {
+    "requireEndCard": true,
+    "defaultCta": "Παραγγείλτε τώρα"
+  },
+  "voice": {
+    "stability": 0.4,
+    "similarity_boost": 0.75,
+    "style": 0.35,
+    "use_speaker_boost": true,
+    "speed": 1.08
+  }
+}

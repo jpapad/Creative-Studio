@@ -1,0 +1,91 @@
+{
+  "id": "clay-miniature",
+  "label": "Clay Miniature",
+  "narrationTone": "Χαρούμενη και τρυφερή, με χιούμορ. Κατάλληλη για όλη την οικογένεια.",
+  "midjourney": {
+    "styleSuffix": "handcrafted 3D claymation miniature diorama, tactile polymer clay textures, tilt-shift photography effect, soft studio softbox lighting, charming isometric world, vibrant colors, macro lens --v 6.1 --stylize 250"
+  },
+  "defaultSubtitlePresetId": "soft-bubble",
+  "description": "Παιχνιδιάρικο διόραμα πηλού: στρογγυλεμένες λευκές κάρτες, bounce, απαλή χρωματική έμφαση.",
+  "colors": {
+    "background": "#DDD6FE",
+    "text": "#2E1065",
+    "accent": "#8B5CF6",
+    "secondary": "#FBCFE8",
+    "card": "#FFFFFF",
+    "cardText": "#2E1065",
+    "scrim": "#2E1065"
+  },
+  "fonts": {
+    "display": "Comfortaa Variable",
+    "body": "Comfortaa Variable",
+    "caption": "Comfortaa Variable",
+    "displayWeight": 700
+  },
+  "motion": {
+    "intensity": 0.1,
+    "sequence": [
+      "zoom-in",
+      "pan-left",
+      "zoom-out",
+      "pan-up"
+    ],
+    "easing": "ease-in-out"
+  },
+  "transition": {
+    "type": "fade",
+    "seconds": 0.35
+  },
+  "texture": {
+    "type": "none",
+    "opacity": 0,
+    "vignette": 0,
+    "letterbox": false,
+    "filter": "saturate(1.1)"
+  },
+  "card": {
+    "variant": "bubble",
+    "radius": 28,
+    "tilt": 0,
+    "marker": "ball",
+    "title": "card",
+    "listTitle": "Υλικά"
+  },
+  "badge": {
+    "variant": "bubble",
+    "example": "ΒΗΜΑ 01"
+  },
+  "animation": "bounce",
+  "captions": {
+    "mode": "tint",
+    "color": "#2E1065",
+    "highlight": "#8B5CF6",
+    "background": "#FFFFFF",
+    "shadow": "none",
+    "uppercase": false,
+    "weight": 700,
+    "size": [
+      42,
+      46
+    ],
+    "bottom": [
+      70,
+      390
+    ],
+    "maxChars": [
+      46,
+      36
+    ]
+  },
+  "rules": {
+    "requireEndCard": false,
+    "defaultCta": ""
+  },
+  "voice": {
+    "stability": 0.38,
+    "similarity_boost": 0.75,
+    "style": 0.45,
+    "use_speaker_boost": true,
+    "speed": 1.03
+  }
+}

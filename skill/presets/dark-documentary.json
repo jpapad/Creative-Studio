@@ -1,0 +1,88 @@
+{
+  "id": "dark-documentary",
+  "label": "Dark Documentary",
+  "narrationTone": "Χαμηλόφωνη, αργή, με παύσεις. Γεγονότα και χρονολογίες, χωρίς υπερβολές.",
+  "midjourney": {
+    "styleSuffix": "moody cinematic documentary scene, dramatic chiaroscuro shadows, atmospheric fog, teal and orange color grading, mysterious historical or psychological ambiance, 35mm anamorphic lens, film grain --v 6.1 --stylize 300"
+  },
+  "defaultSubtitlePresetId": "viral-shorts-pop",
+  "description": "Κινηματογραφικό μυστήριο: letterbox, έντονο vignette, viral uppercase υπότιτλοι ανά λέξη.",
+  "colors": {
+    "background": "#070809",
+    "text": "#F3EFE8",
+    "accent": "#EF4444",
+    "secondary": "#F97316",
+    "card": "#0A0B0D",
+    "cardText": "#F3EFE8",
+    "scrim": "#000000"
+  },
+  "fonts": {
+    "display": "Literata Variable",
+    "body": "Commissioner Variable",
+    "caption": "Commissioner Variable",
+    "displayWeight": 500
+  },
+  "motion": {
+    "intensity": 0.1,
+    "sequence": [
+      "zoom-in"
+    ],
+    "easing": "linear"
+  },
+  "transition": {
+    "type": "dip",
+    "seconds": 0.8
+  },
+  "texture": {
+    "type": "film",
+    "opacity": 0.1,
+    "vignette": 0.85,
+    "letterbox": true,
+    "filter": "contrast(1.14) saturate(.72) brightness(.82)"
+  },
+  "card": {
+    "variant": "dossier",
+    "radius": 0,
+    "tilt": 0,
+    "marker": "line",
+    "title": "plain",
+    "listTitle": "Τα γεγονότα"
+  },
+  "badge": {
+    "variant": "chapter",
+    "example": "1453 μ.Χ."
+  },
+  "animation": "dread",
+  "captions": {
+    "mode": "active",
+    "color": "#FFFFFF",
+    "highlight": "#EF4444",
+    "background": null,
+    "shadow": "strong",
+    "uppercase": true,
+    "weight": 800,
+    "size": [
+      54,
+      62
+    ],
+    "bottom": [
+      128,
+      400
+    ],
+    "maxChars": [
+      34,
+      26
+    ]
+  },
+  "rules": {
+    "requireEndCard": false,
+    "defaultCta": ""
+  },
+  "voice": {
+    "stability": 0.6,
+    "similarity_boost": 0.75,
+    "style": 0.2,
+    "use_speaker_boost": true,
+    "speed": 0.92
+  }
+}

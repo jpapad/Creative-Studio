@@ -1,0 +1,45 @@
+{
+  "name": "creative-studio-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3000",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3000",
+    "typecheck": "tsc --noEmit",
+    "studio": "node scripts/studio.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
+    "@fontsource-variable/alegreya": "5.3.0",
+    "@fontsource-variable/comfortaa": "5.3.0",
+    "@fontsource-variable/commissioner": "5.3.0",
+    "@fontsource-variable/literata": "5.3.0",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource-variable/noto-serif-display": "5.3.0",
+    "@fontsource-variable/sofia-sans-extra-condensed": "5.3.0",
+    "@fontsource/gfs-didot": "5.3.0",
+    "@fontsource/mansalva": "5.3.0",
+    "@remotion/bundler": "4.0.547",
+    "@remotion/player": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "cheerio": "1.2.0",
+    "music-metadata": "13.0.3",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547",
+    "sharp": "0.35.6",
+    "undici": "7.30.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}
